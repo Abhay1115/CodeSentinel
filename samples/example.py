@@ -1,5 +1,5 @@
 def greet(name):
-    print("Hello,", name)
+    print(f"Welcome to {name}!")
 
 
 greet("CodeSentinel")
