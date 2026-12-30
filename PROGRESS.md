@@ -41,3 +41,20 @@ after reviewing a one-line change to the sample greeting.
   preserve the feature commit and show where the branch joined `main`.
 - Fast-forwarded local `main`, ran the merged sample again and deleted the merged
   branch locally and on GitHub. Verified that all three commits remained on `main`.
+
+## Day 3 — HTTP and the GitHub API
+
+- Inspected response headers, status codes and rate limits. Parsed repository
+  JSON into a dictionary and read the owner's username from a nested field.
+- Built two examples on `feature/api-client`. `repo_info.py` summarizes
+  CodeSentinel and `fetch_prs.py` uses query parameters to list up to five
+  open CPython pull requests.
+- Moved the shared request and JSON parsing logic into `get_json()`. Both
+  scripts distinguish a failed request (`None`) from an empty result (`[]`).
+- Verified both scripts against GitHub and checked that a missing repository
+  produced a handled HTTP 404.
+- Passed nine offline tests covering successful responses, query parameters,
+  empty results, timeouts, connection failures, invalid URLs, HTTP 404 and
+  500 responses, and malformed JSON returned with HTTP 200.
+- Pinned dependencies in `requirements.txt` and documented setup, data flow
+  and test commands in the README.

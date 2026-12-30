@@ -2,7 +2,8 @@
 
 CodeSentinel is a Python prototype for an AI-powered code reviewer and security
 scorecard. It reads a Python file as text, checks the input, and writes a JSON
-report without executing the source code.
+report without executing the source code. Two separate scripts fetch public
+repository information and list pull requests from GitHub.
 
 The goal is to compare how well AI models detect bugs and security vulnerabilities
 in code changes. See the [development log](PROGRESS.md) for completed work.
@@ -78,18 +79,65 @@ Running the reviewer with [samples/example.py](samples/example.py) produces
 }
 ```
 
+## Explore the GitHub API
+
+Use the same virtual environment. The examples use public data and require
+an internet connection. No GitHub token is needed.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe repo_info.py
+.\.venv\Scripts\python.exe fetch_prs.py
+```
+
+- [repo_info.py](repo_info.py) displays the owner, language, stars, forks,
+  open issue count, visibility and URL for CodeSentinel. GitHub includes
+  open pull requests in the open issue count.
+- [fetch_prs.py](fetch_prs.py) lists up to five open pull requests from
+  `python/cpython`. Change the repository in `url` and the `state` and
+  `per_page` values in `params` to explore another set of pull requests.
+
+These scripts print metadata. They do not send changes to the reviewer.
+
+### How data moves through the client
+
+1. Each script passes a URL and optional query parameters to
+   [get_json()](api_client.py).
+2. Requests sends an HTTPS GET with a 10-second connection and read timeout.
+   The client checks the HTTP status before parsing the response body.
+3. The caller receives a dictionary for a repository or a list for pull
+   requests. An empty list means the query succeeded with no matches.
+4. On a request error, HTTP error or invalid JSON, the client prints a
+   message and returns `None`. Both scripts skip their summaries in that case.
+
+### Run the offline tests
+
+Use Python 3.11 or newer for the test suite. After installing the dependencies,
+run the following from the project root.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The tests replace the network call so they consume no GitHub API quota.
+They use Requests to check HTTP status codes and parse sample responses.
+
 ## Project structure
 
 ```text
 CodeSentinel/
 |-- reviewer.py              # Input checks and JSON report generation
+|-- api_client.py            # Shared GET requests and error handling
+|-- repo_info.py             # Repository summary
+|-- fetch_prs.py             # Pull request listing
+|-- requirements.txt         # Pinned API dependencies
 |-- samples/
 |   `-- example.py           # Default input
 |-- reports/
 |   |-- .gitkeep             # Keeps the output folder in Git
 |   `-- review_report.json   # Generated on success and ignored by Git
 |-- tests/
-|   `-- .gitkeep             # Placeholder for future tests
+|   `-- test_api_client.py   # Offline tests for get_json()
 |-- .env.example             # Safe configuration template
 |-- .gitignore
 |-- PROGRESS.md              # Development log
