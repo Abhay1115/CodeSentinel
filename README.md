@@ -108,7 +108,10 @@ These scripts print metadata. They do not send changes to the reviewer.
 3. The caller receives a dictionary for a repository or a list for pull
    requests. An empty list means the query succeeded with no matches.
 4. On a request error, HTTP error or invalid JSON, the client prints a
-   message and returns `None`. Both scripts skip their summaries in that case.
+   message and returns `None`. A JSON null response also triggers an error.
+5. Both scripts validate the fields they display. They exit with code 1 on
+   failure and 0 on success, including an empty list. Missing authors and
+   unspecified repository languages appear as `Unknown`.
 
 ### Run the offline tests
 
@@ -137,7 +140,8 @@ CodeSentinel/
 |   |-- .gitkeep             # Keeps the output folder in Git
 |   `-- review_report.json   # Generated on success and ignored by Git
 |-- tests/
-|   `-- test_api_client.py   # Offline tests for get_json()
+|   |-- test_api_client.py   # Offline tests for get_json()
+|   `-- test_summaries.py    # Output validation and exit codes
 |-- .env.example             # Safe configuration template
 |-- .gitignore
 |-- PROGRESS.md              # Development log

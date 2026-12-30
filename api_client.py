@@ -2,6 +2,7 @@ import requests
 
 
 def get_json(url, params=None):
+    """Fetch JSON with optional query parameters. Return None on failure."""
     try:
         response = requests.get(
             url,
@@ -11,7 +12,10 @@ def get_json(url, params=None):
 
         response.raise_for_status()
 
-        return response.json()
+        data = response.json()
+        if data is None:
+            print("Error: Expected JSON data, received null.")
+        return data
 
     except requests.exceptions.Timeout:
         print("Error: Request timed out.")

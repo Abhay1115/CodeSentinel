@@ -58,3 +58,8 @@ after reviewing a one-line change to the sample greeting.
   500 responses, and malformed JSON returned with HTTP 200.
 - Pinned dependencies in `requirements.txt` and documented setup, data flow
   and test commands in the README.
+- Reviewed [PR #2](https://github.com/Abhay1115/CodeSentinel/pull/2) and
+  reproduced crashes on missing fields and null authors. Added response
+  checks, an unknown-author fallback and nonzero exit codes on failure.
+- Added seven regression tests. All 16 offline tests passed and both
+  scripts retrieved live GitHub data after the fixes.

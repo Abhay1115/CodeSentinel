@@ -69,3 +69,7 @@ class GetJsonTests(unittest.TestCase):
     def test_invalid_json_with_status_200(self):
         self.get.return_value = response(b'{"name":')
         self.assert_failure("Invalid JSON response")
+
+    def test_null_response(self):
+        self.get.return_value = response(b"null")
+        self.assert_failure("received null")
